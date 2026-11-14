@@ -44,13 +44,31 @@ const Login = () => {
     try {
       const result = await loginUser(data.email, data.password);
 
-      toast.success(`Welcome back, ${result.user.displayName || "User"}!`);
-
       const res = await axios.post("/jwt", {
         email: result.user.email,
       });
 
       localStorage.setItem("access-token", res.data.token);
+
+      // Fetch the user's display name from the DB so admin accounts
+      // (which have no Firebase displayName) show the correct name
+      let displayName = result.user.displayName;
+      if (!displayName) {
+        try {
+          const userRes = await axios.get(`/users/${result.user.email}`);
+          displayName = userRes.data?.name;
+        } catch {
+          // admin endpoint fallback
+          try {
+            const adminRes = await axios.get(`/admin/${result.user.email}`);
+            displayName = adminRes.data?.name;
+          } catch {
+            displayName = null;
+          }
+        }
+      }
+
+      toast.success(`Welcome back, ${displayName || result.user.email}!`);
 
       navigate(location?.state || "/dashboard");
     } catch (err) {

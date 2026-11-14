@@ -6,9 +6,10 @@ const useRole = () => {
   const { user } = useAuth();
   const axiosSecure = useAxiosSecure();
 
-  const { isLoading: roleLoading, data: role = "employee" } = useQuery({
+  const { isLoading: roleLoading, data: role = null } = useQuery({
     queryKey: ["user-role", user?.email],
     enabled: !!user?.email,
+    staleTime: 0, // always re-fetch role on mount so a fresh login never shows stale data
     queryFn: async () => {
       try {
         // First check if user is admin from admin collection
@@ -26,7 +27,7 @@ const useRole = () => {
       }
     },
   });
-  return { role, roleLoading };
+  return { role, roleLoading: roleLoading || role === null };
 };
 
 export default useRole;

@@ -53,7 +53,7 @@ const MyProfile = () => {
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(["my-profile", user?.email, role]);
+      queryClient.invalidateQueries({ queryKey: ["my-profile", user?.email, role] });
       setIsEditing(false);
       toast.success("Profile updated successfully!");
     },

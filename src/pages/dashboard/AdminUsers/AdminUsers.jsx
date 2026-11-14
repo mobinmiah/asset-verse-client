@@ -71,7 +71,7 @@ const AdminUsers = () => {
     },
     onSuccess: () => {
       toast.success('User deleted successfully');
-      queryClient.invalidateQueries(['admin-users']);
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] });
     },
     onError: (error) => {
       toast.error(error.response?.data?.message || 'Failed to delete user');
@@ -156,17 +156,17 @@ const AdminUsers = () => {
         </div>
 
         {/* Actions */}
-        <div className="flex gap-1 mt-2">
+        <div className="flex gap-2 mt-2">
           <button
             onClick={() => handleViewDetails(user)}
-            className="btn btn-xs btn-info flex-1"
+            className="btn btn-xs btn-info flex-1 min-w-0"
           >
             Details
           </button>
           <button
             onClick={() => handleDeleteUser(user)}
-            className="btn btn-xs btn-error"
-            disabled={deleteUserMutation.isLoading}
+            className="btn btn-xs btn-error flex-shrink-0"
+            disabled={deleteUserMutation.isPending}
           >
             Delete
           </button>
@@ -272,7 +272,7 @@ const AdminUsers = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
         <div className="stat bg-base-100 rounded-xl border border-base-300 p-4 shadow-md transform hover:scale-105 transition-all duration-200">
           <div className="stat-title text-sm">Total Users</div>
           <div className="stat-value text-2xl text-primary">
@@ -305,7 +305,7 @@ const AdminUsers = () => {
       </div>
 
       {/* Two Column Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* HR Managers Column */}
         <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 p-6">
           <div className="flex items-center gap-3 mb-4">
@@ -332,7 +332,7 @@ const AdminUsers = () => {
             </div>
           </div>
 
-          <div className="space-y-3 max-h-96 overflow-y-auto">
+          <div className="space-y-3 md:max-h-[32rem] md:overflow-y-auto pr-1">
             {filteredUsers.hr.length === 0 ? (
               <div className="text-center py-8 text-base-content/50">
                 <svg
@@ -384,7 +384,7 @@ const AdminUsers = () => {
             </div>
           </div>
 
-          <div className="space-y-3 max-h-96 overflow-y-auto">
+          <div className="space-y-3 md:max-h-[32rem] md:overflow-y-auto pr-1">
             {filteredUsers.employee.length === 0 ? (
               <div className="text-center py-8 text-base-content/50">
                 <svg
@@ -526,7 +526,7 @@ const AdminUsers = () => {
                     Basic Information
                   </h5>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                    <div className="flex justify-between items-center lg:felx-none">
+                    <div className="flex justify-between items-center lg:flex-col">
                       <span className="text-xs font-medium text-base-content/70">
                         Email:
                       </span>
@@ -535,7 +535,7 @@ const AdminUsers = () => {
                       </p>
                     </div>
                     {selectedUserDetails.dateOfBirth && (
-                      <div className="flex justify-between items-center lg:felx-none">
+                      <div className="flex justify-between items-center lg:flex-col">
                         <span className="text-xs font-medium text-base-content/70">
                           Date of Birth:
                         </span>
@@ -544,7 +544,7 @@ const AdminUsers = () => {
                         </p>
                       </div>
                     )}
-                    <div className="flex justify-between items-center lg:felx-none">
+                    <div className="flex justify-between items-center lg:flex-col">
                       <span className="text-xs font-medium text-base-content/70">
                         Joined:
                       </span>
@@ -554,7 +554,7 @@ const AdminUsers = () => {
                         ).toLocaleDateString()}
                       </p>
                     </div>
-                    <div className="flex justify-between items-center lg:felx-none">
+                    <div className="flex justify-between items-center lg:flex-col">
                       <span className="text-xs font-medium text-base-content/70">
                         Last Updated:
                       </span>

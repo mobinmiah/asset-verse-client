@@ -24,8 +24,8 @@ const MyAssets = () => {
     },
     onSuccess: () => {
       toast.success("Asset returned successfully!");
-      queryClient.invalidateQueries(["my-profile", user?.email]);
-      queryClient.invalidateQueries(["employee-approved-assets"]);
+      queryClient.invalidateQueries({ queryKey: ["my-profile", user?.email] });
+      queryClient.invalidateQueries({ queryKey: ["employee-approved-assets"] });
       setSelectedAsset(null);
       document.getElementById("return_modal").close();
     },

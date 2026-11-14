@@ -45,7 +45,7 @@ const DashboardLayout = () => {
     LogOut();
   };
 
-  if (isLoading || roleLoading) {
+  if (isLoading || roleLoading || !role) {
     return <Loading></Loading>;
   }
 
