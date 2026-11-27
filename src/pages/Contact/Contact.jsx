@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -9,25 +9,25 @@ const Contact = () => {
 
   const contactInfo = [
     {
-      icon: '📧',
+      icon: 'ðŸ“§',
       title: 'Email Us',
-      details: 'mdmobinmiah1998@gmail.com',
+      details: 'support@example.com',
       description: 'Send us an email and we\'ll respond within 24 hours'
     },
     {
-      icon: '📞',
+      icon: 'ðŸ“ž',
       title: 'Call Us',
-      details: '+8801878014535',
+      details: 'Add your support phone',
       description: 'Mon-Fri from 8am to 6pm EST'
     },
     {
-      icon: '📍',
+      icon: 'ðŸ“',
       title: 'Visit Us',
-      details: '123 MogolMiah Ave, Bhairab 2350',
+      details: 'Add your business address',
       description: 'Our headquarters in the heart of Dhaka'
     },
     {
-      icon: '💬',
+      icon: 'ðŸ’¬',
       title: 'Live Chat',
       details: 'Available 24/7',
       description: 'Get instant help from our support team'
@@ -319,7 +319,7 @@ const Contact = () => {
                   </h3>
                   <div className="bg-base-200 rounded-lg h-48 flex items-center justify-center">
                     <div className="text-center">
-                      <div className="text-4xl mb-2">🗺️</div>
+                      <div className="text-4xl mb-2">ðŸ—ºï¸</div>
                       <p className="text-base-content/70">Interactive Map</p>
                       <p className="text-sm text-base-content/60">
                         123 Business Ave, Suite 100

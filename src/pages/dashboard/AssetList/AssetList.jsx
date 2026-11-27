@@ -469,7 +469,13 @@ const AssetList = () => {
             </button>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmitEdit)} className="space-y-4 sm:space-y-6">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleSubmit(onSubmitEdit)(event);
+            }}
+            className="space-y-4 sm:space-y-6"
+          >
             {/* Basic Information Section */}
             <div className="space-y-3 sm:space-y-4">
               <h4 className="text-base sm:text-lg font-semibold text-primary border-b pb-2">

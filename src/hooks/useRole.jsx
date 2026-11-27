@@ -23,11 +23,11 @@ const useRole = () => {
         return userRes.data?.role || "employee";
       } catch (error) {
         console.error('Error fetching user role:', error);
-        return "employee";
+        return null;
       }
     },
   });
-  return { role, roleLoading: roleLoading || role === null };
+  return { role, roleLoading };
 };
 
 export default useRole;

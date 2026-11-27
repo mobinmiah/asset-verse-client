@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
@@ -19,12 +19,14 @@ const MyTeam = () => {
     },
   });
 
+  const effectiveSelectedCompany = selectedCompany || (companies.length === 1 ? companies[0].hrEmail : "");
+
   // Fetch team members for selected company
   const { data: team = [], isLoading: teamLoading } = useQuery({
-    queryKey: ["team", selectedCompany],
-    enabled: !!selectedCompany,
+    queryKey: ["team", effectiveSelectedCompany],
+    enabled: !!effectiveSelectedCompany,
     queryFn: async () => {
-      const res = await axiosSecure.get(`/employees/company/${selectedCompany}`);
+      const res = await axiosSecure.get(`/employees/company/${effectiveSelectedCompany}`);
       return res.data;
     },
   });
@@ -47,14 +49,7 @@ const MyTeam = () => {
   );
 
   // Get selected company info
-  const selectedCompanyInfo = companies.find(c => c.hrEmail === selectedCompany);
-
-  // Auto-select first company if only one exists
-useEffect(() => {
-    if (companies.length === 1 && !selectedCompany) {
-      setSelectedCompany(companies[0].hrEmail);
-    }
-  }, [companies, selectedCompany]);
+  const selectedCompanyInfo = companies.find(c => c.hrEmail === effectiveSelectedCompany);
 
   if (companiesLoading) {
     return <Loading text="Loading your companies..." />;
@@ -88,7 +83,7 @@ useEffect(() => {
               </label>
               <select
                 className="select select-bordered w-full focus:select-primary"
-                value={selectedCompany}
+                value={effectiveSelectedCompany}
                 onChange={(e) => {
                   setSelectedCompany(e.target.value);
                   setSearchTerm(""); // Clear search when changing company
@@ -118,7 +113,7 @@ useEffect(() => {
       )}
 
       {/* Company Selection Required */}
-      {companies.length > 0 && !selectedCompany && (
+      {companies.length > 0 && !effectiveSelectedCompany && (
         <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 p-8 text-center">
           <div className="text-6xl mb-4">👥</div>
           <h3 className="text-2xl font-bold text-base-content/70 mb-2">Select a Company</h3>
@@ -129,7 +124,7 @@ useEffect(() => {
       )}
 
       {/* Team Content */}
-      {selectedCompany && (
+      {effectiveSelectedCompany && (
         <>
           {/* Search and Stats */}
           <div className="bg-base-100 rounded-xl shadow-sm border border-base-300 p-4 sm:p-6 mb-6">

@@ -11,7 +11,7 @@ const RegisterHR = () => {
   const axios = useAxios();
   const navigate = useNavigate();
   const location = useLocation();
-  const { registerUser, updateUserProfile } = useAuth();
+  const { registerUser, updateUserProfile, LogOut } = useAuth();
 
   const [passType, setPassType] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -25,7 +25,7 @@ const RegisterHR = () => {
   const handleRegistration = async (data) => {
     setIsLoading(true);
     try {
-      await registerUser(data.email, data.password);
+      const credential = await registerUser(data.email, data.password);
 
       await updateUserProfile({
         displayName: data.name,
@@ -35,7 +35,6 @@ const RegisterHR = () => {
       const hrInfo = {
         name: data.name,
         email: data.email,
-        role: "hr",
         companyName: data.companyName,
         companyLogo: data.companyLogo,
         dateOfBirth: data.dateOfBirth,
@@ -45,10 +44,13 @@ const RegisterHR = () => {
         createdAt: new Date(),
       };
 
-      await axios.post("/users", hrInfo);
+      await axios.post("/users/register/hr", hrInfo, {
+        headers: { Authorization: `Bearer ${await credential.user.getIdToken()}` },
+      });
 
-      toast.success("Welcome to AssetVerse 🚀");
-      navigate(location?.state || "/dashboard");
+      await LogOut();
+      toast.info("Account created. Verify your email before logging in.");
+      navigate("/login", { state: location?.state });
     } catch (error) {
       console.error(error);
       toast.error(error.message || "Registration failed");

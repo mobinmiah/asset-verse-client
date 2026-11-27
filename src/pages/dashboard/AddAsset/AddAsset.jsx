@@ -56,8 +56,7 @@ const AddAsset = () => {
       };
 
       const typeCode = data.productType === "Returnable" ? "RET" : "NRT";
-      const timestamp = Date.now().toString().slice(-4);
-      const assetCode = `AST-${categoryCode[data.category] || "OTH"}-${typeCode}-${timestamp}`;
+      const assetCode = `AST-${categoryCode[data.category] || "OTH"}-${typeCode}`;
 
       const asset = {
         productName: data.productName,
@@ -99,7 +98,7 @@ const AddAsset = () => {
         Swal.fire("Success!", "Asset added successfully", "success");
         navigate("/dashboard/asset-list");
       }
-    } catch (error) {
+    } catch {
       Swal.fire("Error", "Failed to add asset", "error");
     }
   };

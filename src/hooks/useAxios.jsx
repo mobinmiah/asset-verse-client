@@ -1,9 +1,9 @@
 import axios from "axios";
 import React from "react";
+import { appConfig } from "../config";
 
 const axiosInstance = axios.create({
-  // baseURL: "http://localhost:3000",
-  baseURL: "https://asset-verse-server-dun.vercel.app",
+  baseURL: appConfig.apiUrl,
 });
 
 const useAxios = () => {

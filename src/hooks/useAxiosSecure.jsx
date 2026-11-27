@@ -2,10 +2,10 @@ import axios from "axios";
 import { useEffect } from "react";
 import useAuth from "./useAuth";
 import { useNavigate } from "react-router";
+import { appConfig, TOKEN_STORAGE_KEY } from "../config";
 
 const axiosSecure = axios.create({
-  // baseURL: "http://localhost:3000",
-  baseURL: "https://asset-verse-server-dun.vercel.app",
+  baseURL: appConfig.apiUrl,
 });
 
 const useAxiosSecure = () => {
@@ -15,7 +15,7 @@ const useAxiosSecure = () => {
   useEffect(() => {
     const reqInterceptor = axiosSecure.interceptors.request.use(
       (config) => {
-        const token = localStorage.getItem("access-token");
+        const token = localStorage.getItem(TOKEN_STORAGE_KEY);
         if (token) {
           config.headers.authorization = `Bearer ${token}`;
         }

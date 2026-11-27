@@ -40,7 +40,7 @@ const AddReview = () => {
       const res = await axiosSecure.post("/reviews", reviewData);
       return res.data;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       toast.success("Review submitted successfully!");
       reset();
       setReviewData(null);
@@ -72,13 +72,8 @@ const AddReview = () => {
     }
 
     const review = {
-      name: profile.name,
-      role: profile.role,
-      company: companyName,
-      image: profile?.photo || profile?.companyLogo || "",
       content: data.content,
       rating: Number(data.rating),
-      createdAt: new Date().toLocaleString(),
     };
 
     setReviewData(review);

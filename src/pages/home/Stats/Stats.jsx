@@ -28,6 +28,9 @@ const Stats = () => {
 
   // Intersection Observer to trigger animation on scroll
   useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return undefined;
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -39,23 +42,18 @@ const Stats = () => {
       { threshold: 0.2 }
     );
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
+    observer.observe(section);
     return () => {
-      if (sectionRef.current) {
-        observer.unobserve(sectionRef.current);
-      }
+      observer.unobserve(section);
     };
   }, []);
 
   // CountUp component
-  const CountUp = ({ target, suffix = "" }) => {
+  const CountUp = ({ target, suffix = "", active }) => {
     const [count, setCount] = useState(0);
 
     useEffect(() => {
-      if (!isVisible) return;
+      if (!active) return;
 
       let start = 0;
       const duration = 2000;
@@ -72,7 +70,7 @@ const Stats = () => {
       }, 16);
 
       return () => clearInterval(timer);
-    }, [target, isVisible]);
+    }, [target, active]);
 
     return (
       <span className="font-bold text-primary">
@@ -106,6 +104,7 @@ const Stats = () => {
                 <CountUp
                   target={stat.value}
                   suffix={stat.suffix}
+                  active={isVisible}
                 />
               </h3>
               <p className="text-sm text-neutral/80">{stat.label}</p>

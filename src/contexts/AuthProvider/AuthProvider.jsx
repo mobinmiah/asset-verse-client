@@ -1,4 +1,4 @@
-import {
+﻿import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   signInWithEmailAndPassword,
@@ -12,13 +12,7 @@ import { useEffect, useState } from "react";
 import { auth } from "../../firebase/firebase.config";
 import { AuthContext } from "../AuthContext/AuthContext";
 import { toast } from "react-toastify";
-
-// Demo accounts that bypass email verification
-const DEMO_EMAILS = [
-  "admin@assetverse.com",
-  "mdmobinmiah1998@gmail.com",
-  "employee@assetverse.com"
-];
+import { TOKEN_STORAGE_KEY } from "../../config";
 
 const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -49,8 +43,7 @@ const AuthProvider = ({ children }) => {
     try {
       const result = await signInWithEmailAndPassword(auth, email, password);
       
-      // Check if email is verified (skip for demo accounts)
-      if (!DEMO_EMAILS.includes(email.toLowerCase()) && !result.user.emailVerified) {
+      if (!result.user.emailVerified) {
         await signOut(auth);
         setLoading(false);
         throw new Error("Please verify your email before logging in. Check your inbox for the verification link.");
@@ -77,7 +70,7 @@ const AuthProvider = ({ children }) => {
 
   const LogOut = () => {
     setLoading(true);
-    localStorage.removeItem("access-token");
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
     return signOut(auth);
   };
 
@@ -94,8 +87,6 @@ const AuthProvider = ({ children }) => {
 
   const isEmailVerified = () => {
     if (!user) return false;
-    // Demo accounts are always considered verified
-    if (DEMO_EMAILS.includes(user.email?.toLowerCase())) return true;
     // Google accounts are pre-verified
     if (user.providerData?.some(provider => provider.providerId === 'google.com')) return true;
     return user.emailVerified;

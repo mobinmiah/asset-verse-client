@@ -254,7 +254,7 @@ const AssetDetails = () => {
                     </div>
                   </>
                 )}
-                {asset.assignedTo && (
+                {role !== "employee" && asset.assignedTo && (
                   <>
                     <div className="flex justify-between items-center py-2 border-b border-base-300 text-sm sm:text-base">
                       <span className="font-medium">Assigned To:</span>
@@ -464,12 +464,12 @@ const AssetDetails = () => {
                   <span className="text-base-content/70">Available:</span>
                   <span className="text-success">{asset.productQuantity}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-base-content/70">Assigned:</span>
-                  <span className="text-warning">
-                    {asset.assignedTo ? 1 : 0}
-                  </span>
-                </div>
+                {(role === "admin" || role === "hr") && (
+                  <div className="flex justify-between">
+                    <span className="text-base-content/70">Assigned:</span>
+                    <span className="text-warning">{asset.assignedTo ? 1 : 0}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-base-content/70">Request Count:</span>
                   <span>{asset.requestCount || 0}</span>
@@ -504,7 +504,7 @@ const AssetDetails = () => {
         </div>
 
         {/* Assignment Information (if assigned) */}
-        {asset.assignedTo && (
+        {role !== "employee" && asset.assignedTo && (
           <div className="bg-base-100 rounded-xl shadow-sm p-4 sm:p-6 mb-4 sm:mb-6 lg:mb-8">
             <h2 className="text-xl sm:text-2xl font-bold text-primary mb-3 sm:mb-4">
               Current Assignment

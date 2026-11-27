@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { FaEye, FaEyeSlash, FaGoogle } from "react-icons/fa6";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import useAuth from "../../../hooks/useAuth";
 import useAxios from "../../../hooks/useAxios";
 import { toast } from "react-toastify";
+import { TOKEN_STORAGE_KEY } from "../../../config";
 
 const Login = () => {
   const axios = useAxios();
@@ -18,37 +19,19 @@ const Login = () => {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm();
 
-  // Demo credentials
-  const demoCredentials = {
-    admin: {
-      email: "admin@assetverse.com",
-      password: "adminpass"
-    },
-    hr: {
-      email: "mdmobinmiah1998@gmail.com",
-      password: "hrpass123"
-    },
-    employee: {
-      email: "employee@assetverse.com", 
-      password: "emp123456"
-    }
-  };
-
-  
   const handleLogin = async (data) => {
     setIsLoading(true);
     try {
       const result = await loginUser(data.email, data.password);
 
-      const res = await axios.post("/jwt", {
-        email: result.user.email,
+      const res = await axios.post("/jwt", {}, {
+        headers: { Authorization: `Bearer ${await result.user.getIdToken()}` },
       });
 
-      localStorage.setItem("access-token", res.data.token);
+      localStorage.setItem(TOKEN_STORAGE_KEY, res.data.token);
 
       // Fetch the user's display name from the DB so admin accounts
       // (which have no Firebase displayName) show the correct name
@@ -86,22 +69,25 @@ const Login = () => {
       
       toast.success(`Welcome, ${result.user.displayName}!`);
 
-      const res = await axios.post("/jwt", {
-        email: result.user.email,
-      });
-
-      localStorage.setItem("access-token", res.data.token);
-
       const userInfo = {
         name: result.user.displayName || "User",
         email: result.user.email,
         photo: result.user.photoURL || "",
-        role: "employee",
-        createdAt: new Date(),
-        status: "active",
       };
 
-      await axios.post("/users", userInfo);
+      const idToken = await result.user.getIdToken();
+      try {
+        await axios.post("/users/register/employee", userInfo, {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+      } catch (error) {
+        if (error.response?.status !== 409) throw error;
+      }
+
+      const res = await axios.post("/jwt", {}, {
+        headers: { Authorization: `Bearer ${idToken}` },
+      });
+      localStorage.setItem(TOKEN_STORAGE_KEY, res.data.token);
 
       navigate(location?.state || "/dashboard");
     } catch (err) {
@@ -110,12 +96,6 @@ const Login = () => {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const fillDemoCredentials = (role) => {
-    setValue("email", demoCredentials[role].email);
-    setValue("password", demoCredentials[role].password);
-    toast.info(`Demo ${role} credentials filled. Click Login to continue.`);
   };
 
   return (
@@ -136,45 +116,6 @@ const Login = () => {
           </h1>
           <p className="text-base-content/70 text-sm sm:text-base">
             Sign in to your AssetVerse account
-          </p>
-        </div>
-
-        {/* Demo Credentials */}
-        <div className="bg-gradient-to-br from-info/10 to-primary/5 border border-info/30 rounded-xl p-4 mb-6">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-2xl">🎯</span>
-            <h3 className="font-semibold text-info text-sm">
-              Try Demo Accounts
-            </h3>
-          </div>
-          <div className="grid grid-cols-1 gap-2">
-            <button
-              type="button"
-              onClick={() => fillDemoCredentials("admin")}
-              className="btn btn-sm btn-outline btn-error hover:btn-error w-full justify-start"
-            >
-              <span className="text-lg">👑</span>
-              <span className="flex-1 text-left">Admin Account</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemoCredentials("hr")}
-              className="btn btn-sm btn-outline btn-warning hover:btn-warning w-full justify-start"
-            >
-              <span className="text-lg">💼</span>
-              <span className="flex-1 text-left">HR Manager Account</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemoCredentials("employee")}
-              className="btn btn-sm btn-outline btn-success hover:btn-success w-full justify-start"
-            >
-              <span className="text-lg">👤</span>
-              <span className="flex-1 text-left">Employee Account</span>
-            </button>
-          </div>
-          <p className="text-xs text-base-content/60 mt-3 text-center">
-            Click any button to auto-fill credentials
           </p>
         </div>
 
@@ -290,7 +231,7 @@ const Login = () => {
             >
               Register as HR Manager
             </Link>
-            <span className="hidden sm:inline text-base-content/50">•</span>
+            <span className="hidden sm:inline text-base-content/50">â€¢</span>
             <Link
               to="/register-employee"
               className="link text-secondary font-medium text-sm hover:link-hover"

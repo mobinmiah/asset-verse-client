@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
@@ -9,7 +9,7 @@ import { Helmet } from "react-helmet-async";
 
 const RequestAnAsset = () => {
   const axiosSecure = useAxiosSecure();
-  const { user, isEmailVerified, resendVerificationEmail } = useAuth();
+  const { isEmailVerified } = useAuth();
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [searchText, setSearchText] = useState("");
@@ -59,11 +59,6 @@ const RequestAnAsset = () => {
     };
   }, [allAssets, searchText, currentPage]);
 
-  // Reset to first page when search changes
-  useEffect(() => {
-    setCurrentPage(0);
-  }, [searchText]);
-
   const handleConfirmRequest = async () => {
     setIsSubmitting(true);
     try {
@@ -76,7 +71,7 @@ const RequestAnAsset = () => {
         document.getElementById("request_modal").close();
         setSelectedAsset(null);
       }
-    } catch (error) {
+    } catch {
       toast.error("Failed to send request. Please try again.");
     }
     setIsSubmitting(false);
@@ -107,7 +102,10 @@ const RequestAnAsset = () => {
               className="input input-bordered w-full pr-20"
               placeholder="Search by name, company, type, brand..."
               value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
+              onChange={(e) => {
+                setSearchText(e.target.value);
+                setCurrentPage(0);
+              }}
             />
             
             {/* Clear button */}
